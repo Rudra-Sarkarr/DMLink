@@ -1,4 +1,6 @@
-# DMLink - Discord Direct Message & Broadcast Bot
+# ⚡ DMLink - Discord Direct Message & Broadcast Bot
+
+> **Developed by [Rudra Sarkar (@Rudra-Sarkarr)](https://github.com/Rudra-Sarkarr) • [DMLink Project](https://github.com/Rudra-Sarkarr/DMLink)**
 
 A powerful, high-performance **Discord Slash & Prefix Command Bot** built for secure direct messaging, mass announcements, guild lockdown, and private whitelist administration.
 
@@ -89,11 +91,12 @@ chmod +x install.sh
    ```text
    ==================================================
    🚀 DMLink Discord Bot Online!
+   👑 Created by: Rudra Sarkar (@Rudra-Sarkarr)
    🔒 Locked to Server ID: 123456789012345678
    🤖 Bot User: DMLink#0000 (ID: 987654321098765432)
    👥 Initial Whitelisted Users: 1
    ==================================================
-   ⚡ Synced 9 Slash Commands to Server 123456789012345678!
+   ⚡ Synced 9 Slash Commands globally!
    ```
 3. Use slash commands (`/help`, `/cmd`) inside your authorized Discord server.
 
@@ -167,3 +170,9 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 * [discord.py](https://github.com/Rapptz/discord.py)
 * [python-dotenv](https://github.com/theskumar/python-dotenv)
 * [PurpleBooth / README-Template](https://gist.github.com/PurpleBooth/109311bb0361f32d87a2)
+
+---
+
+<div align="center">
+  <sub>⚡ <b>DMLink Discord Bot</b> — Designed & Developed with ❤️ by <a href="https://github.com/Rudra-Sarkarr">Rudra Sarkar</a>.</sub>
+</div>

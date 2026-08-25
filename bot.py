@@ -28,6 +28,11 @@ def safe_int(val, default=0):
 
 # --- Strict Configuration & Server Lockdown ---
 BOT_NAME = "DMLink"
+AUTHOR_NAME = "Rudra Sarkar"
+AUTHOR_GITHUB = "https://github.com/Rudra-Sarkarr/DMLink"
+WATERMARK = "⚡ Powered by DMLink • by Rudra Sarkar"
+DM_WATERMARK = "\n\n*— Sent via DMLink Bot*"
+
 WHITELIST_FILE = os.path.join(os.path.dirname(__file__), "wl.txt")
 ADMIN_USER_ID = safe_int(os.getenv("ADMIN_USER_ID", "0"))
 ALLOWED_GUILD_ID = safe_int(os.getenv("ALLOWED_GUILD_ID", "0"))
@@ -54,6 +59,7 @@ def setup_interactive_credentials():
     if needs_prompt:
         print("\n" + "=" * 60)
         print(f"       ⚡ {BOT_NAME} - First-Time Configuration Setup ⚡")
+        print(f"       Developed by {AUTHOR_NAME} (@Rudra-Sarkarr)")
         print("=" * 60)
         print("Please enter your configuration details below:\n")
 
@@ -171,28 +177,32 @@ def is_allowed_server(guild):
 
 
 def send_unauthorized_embed():
-    return discord.Embed(
+    embed = discord.Embed(
         title=f"🔒 {BOT_NAME} Access Restricted",
         description=(
             "`❌` **You are not authorized to use this bot.**\n\n"
-            f"**{BOT_NAME}** is currently running in **Private Whitelist Mode**. Contact the bot administrator for access."
+            f"**{BOT_NAME}** is running in **Private Whitelist Mode**. Contact the administrator for access."
         ),
         color=discord.Color.red()
     )
+    embed.set_footer(text=WATERMARK)
+    return embed
 
 
 def send_wrong_server_embed():
-    return discord.Embed(
+    embed = discord.Embed(
         title=f"⛔ {BOT_NAME} Server Locked",
         description=f"`❌` **{BOT_NAME} is locked to Server ID `{ALLOWED_GUILD_ID}`.**",
         color=discord.Color.red()
     )
+    embed.set_footer(text=WATERMARK)
+    return embed
 
 
 def format_author_footer(embed, author):
     avatar_url = author.avatar.url if getattr(author, 'avatar', None) else author.default_avatar.url
     embed.set_thumbnail(url=avatar_url)
-    embed.set_footer(text=f"{BOT_NAME} • Requested by {author.name}", icon_url=avatar_url)
+    embed.set_footer(text=f"{WATERMARK} • Req: {author.name}", icon_url=avatar_url)
     return embed
 
 
@@ -204,10 +214,10 @@ async def auto_refresh_loop():
         latency = round(bot.latency * 1000) if bot.latency else 0
         loop_cnt = auto_refresh_loop.current_loop
         statuses = [
-            f"⚡ {BOT_NAME} | Latency: {latency}ms",
-            f"✉️ {BOT_NAME} | DM & Mass Broadcast (/help)",
-            f"🔒 {BOT_NAME} | Whitelist: {len(WHITELIST_CACHE)} users",
-            f"🛡️ {BOT_NAME} | Server ID: {ALLOWED_GUILD_ID}"
+            f"⚡ {BOT_NAME} by {AUTHOR_NAME} | {latency}ms",
+            f"✉️ {BOT_NAME} | Direct Messages (/help)",
+            f"🔒 Whitelist: {len(WHITELIST_CACHE)} authorized",
+            f"🛡️ Server ID: {ALLOWED_GUILD_ID}"
         ]
         status_name = statuses[loop_cnt % len(statuses)]
         await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.watching, name=status_name))
@@ -229,8 +239,9 @@ bot = commands.Bot(command_prefix="/", intents=intents)
 async def on_ready():
     print("==================================================")
     print(f"🚀 {BOT_NAME} Discord Bot Online!")
+    print(f"👑 Created by: {AUTHOR_NAME} (@Rudra-Sarkarr)")
     print(f"🔒 Locked to Server ID: {ALLOWED_GUILD_ID if ALLOWED_GUILD_ID else 'All Servers (Unlocked)'}")
-    print(f"👑 Admin User ID: {ADMIN_USER_ID if ADMIN_USER_ID else 'None set'}")
+    print(f"🛡️ Admin User ID: {ADMIN_USER_ID if ADMIN_USER_ID else 'None set'}")
     print(f"🤖 Bot User: {bot.user} (ID: {bot.user.id})")
     print(f"👥 Initial Whitelisted Users: {len(get_whitelist())}")
     print("==================================================")
@@ -250,7 +261,6 @@ async def on_ready():
             synced_guild = await bot.tree.sync(guild=guild_obj)
             print(f"⚡ Synced {len(synced_guild)} Slash Commands directly to Guild {ALLOWED_GUILD_ID}!")
         except Exception:
-            # Fallback already handled by global sync
             pass
 
     if not auto_refresh_loop.is_running():
@@ -275,6 +285,7 @@ async def ping_slash(interaction: discord.Interaction):
         description=f"`🤖` **{BOT_NAME}** latency is **`{latency}ms`**.",
         color=discord.Color(0x17004e)
     )
+    embed.set_footer(text=WATERMARK)
     await interaction.response.send_message(embed=embed)
 
 
@@ -306,6 +317,7 @@ async def help_slash(interaction: discord.Interaction):
         ),
         color=discord.Color.gold()
     )
+    embed.set_footer(text=WATERMARK)
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
@@ -332,6 +344,7 @@ async def cmd_slash(interaction: discord.Interaction):
         ),
         color=discord.Color(0x17004e)
     )
+    embed.set_footer(text=WATERMARK)
     await interaction.response.send_message(embed=embed)
 
 
@@ -343,12 +356,14 @@ async def wl_slash(interaction: discord.Interaction, user: discord.User):
         return
     if ADMIN_USER_ID and interaction.user.id != ADMIN_USER_ID:
         embed = discord.Embed(title=f"🛡️ {BOT_NAME} WL Manager", description="`❌` **Only the bot owner can use this command.**", color=discord.Color(0x17004e))
+        embed.set_footer(text=WATERMARK)
         await interaction.response.send_message(embed=embed, ephemeral=True)
         return
 
     added = add_to_whitelist(user.id)
     msg = f"`✅` **User {user.mention} (`{user.id}`) has been added to the whitelist.**" if added else f"`✅` **User {user.mention} (`{user.id}`) is already whitelisted.**"
     embed = discord.Embed(title=f"🛡️ {BOT_NAME} WL Manager", description=msg, color=discord.Color(0x17004e))
+    embed.set_footer(text=WATERMARK)
     await interaction.response.send_message(embed=embed)
 
 
@@ -360,12 +375,14 @@ async def unwl_slash(interaction: discord.Interaction, user: discord.User):
         return
     if ADMIN_USER_ID and interaction.user.id != ADMIN_USER_ID:
         embed = discord.Embed(title=f"🛡️ {BOT_NAME} WL Manager", description="`❌` **Only the bot owner can use this command.**", color=discord.Color(0x17004e))
+        embed.set_footer(text=WATERMARK)
         await interaction.response.send_message(embed=embed, ephemeral=True)
         return
 
     removed = remove_from_whitelist(user.id)
     msg = f"`✅` **User {user.mention} (`{user.id}`) removed from whitelist.**" if removed else f"`❌` **User {user.mention} is not in whitelist.**"
     embed = discord.Embed(title=f"🛡️ {BOT_NAME} WL Manager", description=msg, color=discord.Color(0x17004e))
+    embed.set_footer(text=WATERMARK)
     await interaction.response.send_message(embed=embed)
 
 
@@ -379,16 +396,18 @@ async def dm_slash(interaction: discord.Interaction, user: discord.User, message
         await interaction.response.send_message(embed=send_unauthorized_embed(), ephemeral=True)
         return
 
-    # Defer response immediately to avoid Discord 3-second interaction timeout
+    # Defer response immediately to prevent Discord interaction timeout
     await interaction.response.defer()
 
     try:
-        await user.send(message)
+        final_message = f"{message}{DM_WATERMARK}"
+        await user.send(final_message)
         embed = discord.Embed(
             title=f"✉️ {BOT_NAME} Direct Message",
             description=f"`✅` Message sent to {user.mention} (`{user.name}`)!\n\n**Message**:\n*{message}*",
             color=discord.Color(0x17004e)
         )
+        embed.set_footer(text=WATERMARK)
         await interaction.followup.send(embed=embed)
     except discord.Forbidden:
         await interaction.followup.send(f"❌ Cannot DM {user.mention}. User may have DMs disabled or blocked the bot.", ephemeral=True)
@@ -426,11 +445,12 @@ async def dmall_slash(interaction: discord.Interaction, cooldown: int, target: a
     elif target_val == 'on':
         members = [m for m in interaction.guild.members if m.status in [discord.Status.online, discord.Status.dnd, discord.Status.idle] and not m.bot]
 
+    final_message = f"{message}{DM_WATERMARK}"
     success_count, failure_count = 0, 0
     for member in members:
         if not member.bot:
             try:
-                await member.send(message)
+                await member.send(final_message)
                 success_count += 1
                 await asyncio.sleep(cooldown)
             except Exception:
@@ -441,6 +461,7 @@ async def dmall_slash(interaction: discord.Interaction, cooldown: int, target: a
         description=f"`✅` **Broadcast Complete!**\n\n• Successfully sent: `{success_count}` users\n• Failures (DMs closed): `{failure_count}` users",
         color=discord.Color(0x17004e)
     )
+    embed.set_footer(text=WATERMARK)
     await interaction.followup.send(embed=embed)
 
 
@@ -457,6 +478,7 @@ async def servers_slash(interaction: discord.Interaction):
     embed = discord.Embed(title=f"🌐 {BOT_NAME} Server List", description="Servers where bot is present:", color=discord.Color(0x17004e))
     for info in guilds_info:
         embed.add_field(name=f"- {info['name']} (ID: {info['id']})", value=f" - Members: {info['members_count']}", inline=False)
+    embed.set_footer(text=WATERMARK)
     await interaction.response.send_message(embed=embed)
 
 
@@ -481,6 +503,7 @@ async def get_slash(interaction: discord.Interaction, server_id: str):
         text_channel = next((c for c in server.text_channels if c.permissions_for(server.me).create_instant_invite), None) or server.text_channels[0]
         invite = await text_channel.create_invite(max_uses=1, unique=True)
         embed = discord.Embed(title=f"🔗 {BOT_NAME} Server Invite Manager", description=f"`✅` **Invitation for server `{server_id}`:**\n{invite.url}", color=discord.Color(0x17004e))
+        embed.set_footer(text=WATERMARK)
         await interaction.followup.send(embed=embed)
     except Exception as e:
         await interaction.followup.send(f"❌ Error: {e}", ephemeral=True)
@@ -567,7 +590,8 @@ async def send_dm_cmd(ctx, user: discord.User, *, message: str):
         await ctx.send(embed=send_unauthorized_embed())
         return
     try:
-        await user.send(message)
+        final_message = f"{message}{DM_WATERMARK}"
+        await user.send(final_message)
         embed = discord.Embed(title=f"✉️ {BOT_NAME} Direct Message", description=f"`✅` Message sent to {user.mention} (`{user.name}`)!\n\n**Message**:\n*{message}*", color=discord.Color(0x17004e))
         await ctx.send(embed=format_author_footer(embed, ctx.author))
     except discord.Forbidden:
@@ -603,11 +627,12 @@ async def send_dm_all_cmd(ctx, cooldown: int, target: str, *, message_content: s
     elif target == 'on':
         members = [m for m in ctx.guild.members if m.status in [discord.Status.online, discord.Status.dnd, discord.Status.idle] and not m.bot]
 
+    final_message = f"{message_content}{DM_WATERMARK}"
     success_count, failure_count = 0, 0
     for member in members:
         if not member.bot:
             try:
-                await member.send(message_content)
+                await member.send(final_message)
                 success_count += 1
                 await asyncio.sleep(cooldown)
             except Exception:

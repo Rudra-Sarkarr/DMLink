@@ -4,6 +4,7 @@ color 0b
 
 echo =======================================================
 echo          [+] DMLink Discord Bot - Setup [+]
+echo       Developed by Rudra Sarkar (@Rudra-Sarkarr)
 echo =======================================================
 echo.
 
