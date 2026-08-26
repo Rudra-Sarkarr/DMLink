@@ -1,5 +1,13 @@
 # ⚡ DMLink - Discord Direct Message & Broadcast Bot
 
+<p align="left">
+  <a href="https://discordpy.readthedocs.io/"><img src="https://img.shields.io/badge/discord.py-v2.0+-blue.svg" alt="discord.py" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-%3E%3D%203.9-green.svg" alt="Python" /></a>
+  <a href="https://www.nexahostings.in"><img src="https://img.shields.io/badge/Powered%20By-NexaHostings-FF6B6B?style=flat-square&logo=rocket" alt="Powered By NexaHostings" /></a>
+  <a href="https://discord.gg/tjwNTGwm8k"><img src="https://img.shields.io/badge/Discord-Join%20NexaHostings-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join Discord" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-purple.svg" alt="License" /></a>
+</p>
+
 > **Developed by [Rudra Sarkar (@Rudra-Sarkarr)](https://github.com/Rudra-Sarkarr) • [DMLink Project](https://github.com/Rudra-Sarkarr/DMLink)**
 
 A powerful, high-performance **Discord Slash & Prefix Command Bot** built for secure direct messaging, mass announcements, guild lockdown, and private whitelist administration.
